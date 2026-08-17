@@ -9,7 +9,7 @@ const Messages = () => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    console.log("messages", messages);
+    console.log("messages", messages.map(msg => ({...msg, content: hashSensitiveData(msg.content)})));
     if (ref.current) {
       ref.current.scrollIntoView({
         block: "end",
