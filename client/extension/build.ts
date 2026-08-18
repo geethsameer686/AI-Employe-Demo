@@ -19,7 +19,7 @@ const commonBuildOptions = {
   define: {
     "process.env.BACKEND_URL": JSON.stringify(process.env.BACKEND_URL),
     "process.env.FRONTEND_URL": JSON.stringify(process.env.FRONTEND_URL),
-    "process.env.NEXT_PUBLIC_API_KEY": JSON.stringify(
+    // "process.env.NEXT_PUBLIC_API_KEY": JSON.stringify(
       process.env.NEXT_PUBLIC_API_KEY
     ),
     "process.env.NEXT_PUBLIC_AUTH_DOMAIN": JSON.stringify(
