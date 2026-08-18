@@ -10,6 +10,10 @@ const entrypoints = [
 ];
 
 const commonBuildOptions = {
+  BACKEND_URL: process.env.BACKEND_URL,
+  FRONTEND_URL: process.env.FRONTEND_URL,
+  // other options
+
   entryPoints: entrypoints,
   bundle: true,
   outdir: "./build",
@@ -19,9 +23,9 @@ const commonBuildOptions = {
   define: {
     "process.env.BACKEND_URL": JSON.stringify(process.env.BACKEND_URL),
     "process.env.FRONTEND_URL": JSON.stringify(process.env.FRONTEND_URL),
-    "process.env.NEXT_PUBLIC_API_KEY": JSON.stringify(
-      process.env.NEXT_PUBLIC_API_KEY
-    ),
+    // "process.env.NEXT_PUBLIC_API_KEY": JSON.stringify(
+    //   process.env.NEXT_PUBLIC_API_KEY
+    // ),
     "process.env.NEXT_PUBLIC_AUTH_DOMAIN": JSON.stringify(
       process.env.NEXT_PUBLIC_AUTH_DOMAIN
     ),
@@ -42,16 +46,22 @@ const commonBuildOptions = {
 
 const copyAssets = async () => {
   const assets = ["manifest.json", "ui.html"];
-  fs.mkdirSync("build", { recursive: true });
+  await fs.promises.mkdir("build", { recursive: true });
   await Promise.all(
-    assets.map((asset) => write(`build/${asset}`, file(`./src/${asset}`)))
+    assets.map(async (asset) => {
+      const assetPath = `./src/${asset}`;
+      if (fs.existsSync(assetPath)) {
+        await write(`build/${asset}`, file(assetPath));
+      } else {
+        console.warn(`Asset not found: ${assetPath}`);
+      }
+    })
   );
 
   fs.mkdirSync("build/icons", { recursive: true });
+  const icons = await fs.promises.readdir("./src/icons");
   await Promise.all(
-    fs
-      .readdirSync("./src/icons")
-      .map((icon) => write(`build/icons/${icon}`, file(`./src/icons/${icon}`)))
+    icons.map((icon) => write(`build/icons/${icon}`, file(`./src/icons/${icon}`)))
   );
 };
 
@@ -68,9 +78,17 @@ async function build(isDev: boolean) {
   }
 
   await copyAssets();
+  } catch (error) {
+    console.error('Build process failed:', error);
+    process.exit(1);
+  }
 }
 
 const isDev = process.env.ENV === "development";
+const config = {
+  BACKEND_URL: process.env.BACKEND_URL,
+  FRONTEND_URL: process.env.FRONTEND_URL,
+};
 build(isDev).then(() =>
   console.log(`${isDev ? "Development build done." : "Production build done."}`)
 );
