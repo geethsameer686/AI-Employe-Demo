@@ -18,7 +18,7 @@ const Login = () => {
       <S.LoginContentWrapper>
         <Logo />
         <h2>Hey, please sign in to get started.</h2>
-        <Button onClick={handleSignIn} children="Sign in with Google" />
+        <Button onClick={handleSignIn} children="Sign in with Google" data-testid="sign-in-button" />
       </S.LoginContentWrapper>
     </S.LoginContainer>
   );
